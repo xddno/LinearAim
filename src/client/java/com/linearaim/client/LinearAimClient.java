@@ -6,10 +6,9 @@ import com.linearaim.client.gui.LinearAimConfigScreen;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
-import org.lwjgl.glfw.GLFW;
 
 public class LinearAimClient implements ClientModInitializer {
 	private static KeyMapping openConfigKey;
@@ -25,17 +24,17 @@ public class LinearAimClient implements ClientModInitializer {
 		KeyMapping.Category category = KeyMapping.Category.register(
 				Identifier.fromNamespaceAndPath(LinearAim.MOD_ID, "main"));
 
-		openConfigKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+		openConfigKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 				"key.linearaim.open_config",
-				InputConstants.Type.KEYSYM,
-				GLFW.GLFW_KEY_F10,
+				InputConstants.Type.KEYBOARD,
+				InputConstants.KEY_F10,
 				category
 		));
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			while (openConfigKey.consumeClick()) {
-				if (client.screen == null && client.player != null) {
-					client.setScreen(new LinearAimConfigScreen(null));
+				if (client.player != null) {
+					client.setScreenAndShow(new LinearAimConfigScreen(null));
 				}
 			}
 		});

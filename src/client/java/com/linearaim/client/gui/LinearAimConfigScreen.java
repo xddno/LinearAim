@@ -2,7 +2,7 @@ package com.linearaim.client.gui;
 
 import com.linearaim.client.config.AimMath;
 import com.linearaim.client.config.LinearAimConfig;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.components.EditBox;
@@ -257,11 +257,11 @@ public class LinearAimConfigScreen extends Screen {
 	}
 
 	@Override
-	public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-		super.render(graphics, mouseX, mouseY, partialTick);
+	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+		super.extractRenderState(graphics, mouseX, mouseY, partialTick);
 
 		int cx = this.width / 2;
-		graphics.drawCenteredString(this.font, this.title, cx, this.top + 4, 0xFFFFFF);
+		graphics.centeredText(this.font, this.title, cx, this.top + 4, 0xFFFFFF);
 
 		Component hint;
 		if (!this.config.enabled) {
@@ -274,12 +274,12 @@ public class LinearAimConfigScreen extends Screen {
 			hint = Component.translatable("linearaim.hint.advanced",
 					format(this.config.getPitchScale(), 2));
 		}
-		graphics.drawCenteredString(this.font, hint, cx, this.height - 16, 0xFFA0A0A0);
+		graphics.centeredText(this.font, hint, cx, this.height - 16, 0xFFA0A0A0);
 	}
 
 	@Override
 	public void onClose() {
 		this.config.save();
-		this.minecraft.setScreen(this.parent);
+		this.minecraft.setScreenAndShow(this.parent);
 	}
 }
