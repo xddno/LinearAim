@@ -4,7 +4,7 @@ import com.linearaim.client.config.AimMath;
 import com.linearaim.client.config.LinearAimConfig;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.network.chat.Component;
@@ -30,13 +30,13 @@ public final class LinearAimCommand {
 
 	public static void register() {
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
-				dispatcher.register(ClientCommandManager.literal("linearaim")
+				dispatcher.register(ClientCommands.literal("linearaim")
 						.executes(context -> {
 							printAll(context.getSource());
 							return 1;
 						})
-						.then(ClientCommandManager.literal("sensitivity")
-								.then(ClientCommandManager.argument("value",
+						.then(ClientCommands.literal("sensitivity")
+								.then(ClientCommands.argument("value",
 												DoubleArgumentType.doubleArg(LinearAimConfig.MIN_SENSITIVITY,
 														LinearAimConfig.MAX_SENSITIVITY))
 										.executes(context -> {
@@ -49,8 +49,8 @@ public final class LinearAimCommand {
 											reply(context.getSource(), "sensitivity", config.getSensitivity(), 3);
 											return 1;
 										})))
-						.then(ClientCommandManager.literal("y_scale")
-								.then(ClientCommandManager.argument("value",
+						.then(ClientCommands.literal("y_scale")
+								.then(ClientCommands.argument("value",
 												DoubleArgumentType.doubleArg(LinearAimConfig.MIN_Y_SCALE,
 														LinearAimConfig.MAX_Y_SCALE))
 										.executes(context -> {
@@ -64,8 +64,8 @@ public final class LinearAimCommand {
 													config.getSensitivityYScale(), 2);
 											return 1;
 										})))
-						.then(ClientCommandManager.literal("m_yaw")
-								.then(ClientCommandManager.argument("value",
+						.then(ClientCommands.literal("m_yaw")
+								.then(ClientCommands.argument("value",
 												DoubleArgumentType.doubleArg(LinearAimConfig.MIN_M,
 														LinearAimConfig.MAX_M))
 										.executes(context -> {
@@ -78,8 +78,8 @@ public final class LinearAimCommand {
 											reply(context.getSource(), "m_yaw", config.getMYaw(), 3);
 											return 1;
 										})))
-						.then(ClientCommandManager.literal("m_pitch")
-								.then(ClientCommandManager.argument("value",
+						.then(ClientCommands.literal("m_pitch")
+								.then(ClientCommands.argument("value",
 												DoubleArgumentType.doubleArg(LinearAimConfig.MIN_M,
 														LinearAimConfig.MAX_M))
 										.executes(context -> {
@@ -92,8 +92,8 @@ public final class LinearAimCommand {
 											reply(context.getSource(), "m_pitch", config.getMPitch(), 3);
 											return 1;
 										})))
-						.then(ClientCommandManager.literal("invertY")
-								.then(ClientCommandManager.argument("value", BoolArgumentType.bool())
+						.then(ClientCommands.literal("invertY")
+								.then(ClientCommands.argument("value", BoolArgumentType.bool())
 										.executes(context -> {
 											LinearAimConfig config = LinearAimConfig.get();
 											config.invertY = BoolArgumentType.getBool(context, "value");
@@ -102,8 +102,8 @@ public final class LinearAimCommand {
 													"[LinearAim] invertY " + (config.invertY ? "on" : "off")));
 											return 1;
 										})))
-						.then(ClientCommandManager.literal("enabled")
-								.then(ClientCommandManager.argument("value", BoolArgumentType.bool())
+						.then(ClientCommands.literal("enabled")
+								.then(ClientCommands.argument("value", BoolArgumentType.bool())
 										.executes(context -> {
 											LinearAimConfig config = LinearAimConfig.get();
 											config.enabled = BoolArgumentType.getBool(context, "value");
@@ -114,7 +114,7 @@ public final class LinearAimCommand {
 															: "vanilla sensitivity restored")));
 											return 1;
 										})))
-						.then(ClientCommandManager.literal("reset")
+						.then(ClientCommands.literal("reset")
 								.executes(context -> {
 									LinearAimConfig config = LinearAimConfig.get();
 									config.resetToDefaults();

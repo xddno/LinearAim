@@ -77,14 +77,14 @@ With a slider focused, `←` / `→` adjusts it by one step.
 
 ## Requirements
 
-- Minecraft **1.21.11**
+- Minecraft **26.3**
 - Fabric Loader **0.20.1+**
 - Fabric API
 - [Mod Menu](https://modrinth.com/mod/modmenu) (optional, only provides the config entry point)
 
 ## Building
 
-Loom 1.19 requires **JDK 25 to run Gradle**, while the produced bytecode targets Java 21 (what the
+Loom 1.19 requires **JDK 25 to run Gradle**, while the produced bytecode targets Java 25 (what the
 game requires).
 
 ```bash
@@ -92,7 +92,7 @@ export JAVA_HOME="/path/to/jdk-25"
 ./gradlew build
 ```
 
-Output: `build/libs/linearaim-1.0.0.jar`
+Output: `build/libs/linearaim-1.1.0.jar`
 
 All dependencies come from official sources: `services.gradle.org` (Gradle distribution),
 Maven Central, Fabric Maven and Terraformers Maven.

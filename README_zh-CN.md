@@ -71,21 +71,21 @@ DPI 不影响这个换算，它只决定 eDPI，两边口径相同。
 
 ## 运行环境
 
-- Minecraft **1.21.11**
+- Minecraft **26.3**
 - Fabric Loader **0.20.1+**
 - Fabric API
 - [Mod Menu](https://modrinth.com/mod/modmenu)（可选，只用于提供配置入口）
 
 ## 构建
 
-Loom 1.19 要求**用 JDK 25 运行 Gradle**，但产物字节码目标是 Java 21（游戏要求）。
+Loom 1.19 要求**用 JDK 25 运行 Gradle**，但产物字节码目标是 Java 25（游戏要求）。
 
 ```bash
 export JAVA_HOME="/d/Program Files/Eclipse Adoptium/jdk-25.0.5.8-hotspot"
 ./gradlew build
 ```
 
-产物：`build/libs/linearaim-1.0.0.jar`
+产物：`build/libs/linearaim-1.1.0.jar`
 
 所有依赖都来自官方源：`services.gradle.org`（Gradle 分发）、Maven Central、Fabric Maven、Terraformers Maven。
 
