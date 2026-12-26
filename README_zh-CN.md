@@ -14,6 +14,13 @@
 LinearAim 直接接管 `MouseHandler#turnPlayer`，让转向速度与灵敏度数值成**严格正比**，
 并把原版的灵敏度设置完全旁路——无论你在原版界面里怎么拖，都不会有任何效果。
 
+本仓库同时维护两个构建：
+
+| 目标 | 目录 | 运行时依赖 |
+| --- | --- | --- |
+| Minecraft 26.3 Fabric | 仓库根目录 | Fabric Loader、Fabric API、可选 Mod Menu |
+| Minecraft 1.8.9 Forge | [`forge-1.8.9/`](forge-1.8.9/README_zh-CN.md) | 仅 Minecraft 和 Forge |
+
 ## 参数
 
 | 参数 | 默认 | 范围 / 步进 | 说明 |
@@ -69,14 +76,14 @@ DPI 不影响这个换算，它只决定 eDPI，两边口径相同。
 
 滑块获得焦点后按 `←` / `→` 可以按 1 step 微调。
 
-## 运行环境
+## 运行环境（Fabric 26.3）
 
 - Minecraft **26.3**
 - Fabric Loader **0.20.1+**
 - Fabric API
 - [Mod Menu](https://modrinth.com/mod/modmenu)（可选，只用于提供配置入口）
 
-## 构建
+## 构建（Fabric 26.3）
 
 Loom 1.19 要求**用 JDK 25 运行 Gradle**，但产物字节码目标是 Java 25（游戏要求）。
 
@@ -85,7 +92,7 @@ export JAVA_HOME="/d/Program Files/Eclipse Adoptium/jdk-25.0.5.8-hotspot"
 ./gradlew build
 ```
 
-产物：`build/libs/linearaim-1.1.0.jar`
+产物：`build/libs/linearaim-1.2.0.jar`
 
 所有依赖都来自官方源：`services.gradle.org`（Gradle 分发）、Maven Central、Fabric Maven、Terraformers Maven。
 
@@ -93,6 +100,19 @@ export JAVA_HOME="/d/Program Files/Eclipse Adoptium/jdk-25.0.5.8-hotspot"
 
 - `gradle/wrapper/gradle-wrapper.properties` 里的 `distributionUrl` 换成 `https://mirrors.cloud.tencent.com/gradle/gradle-9.8.2-bin.zip`
 - 在 `settings.gradle.kts` 和 `build.gradle.kts` 的 `repositories` 里加 `https://maven.aliyun.com/repository/public`
+
+## 构建 Forge 1.8.9
+
+Forge 1.8.9 是 [`forge-1.8.9/`](forge-1.8.9/README_zh-CN.md) 下独立的 Gradle 2.7 工程，
+需要 **JDK 8**，产物不依赖任何其他模组：
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-8.0.504.1-hotspot"
+cd forge-1.8.9
+.\gradlew.bat clean build
+```
+
+产物：`forge-1.8.9/build/libs/linearaim-1.2.0.jar`。
 
 ## 贡献与分支策略
 

@@ -32,6 +32,10 @@ bin/
 
 run/
 
+# forge 1.8.9
+
+forge-1.8.9/run/
+
 # java
 
 hs_err_*.log

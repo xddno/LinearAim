@@ -17,6 +17,13 @@ LinearAim takes over `MouseHandler#turnPlayer` so that turn speed is **strictly 
 the sensitivity value, and bypasses the vanilla sensitivity setting entirely — no matter how you
 drag the vanilla slider, it has no effect.
 
+Two builds are maintained in this repository:
+
+| Target | Directory | Runtime dependencies |
+| --- | --- | --- |
+| Minecraft 26.3 Fabric | repository root | Fabric Loader, Fabric API, optional Mod Menu |
+| Minecraft 1.8.9 Forge | [`forge-1.8.9/`](forge-1.8.9/README.md) | Minecraft and Forge only |
+
 ## Parameters
 
 | Parameter | Default | Range / step | Description |
@@ -75,14 +82,14 @@ Two pages:
 
 With a slider focused, `←` / `→` adjusts it by one step.
 
-## Requirements
+## Requirements (Fabric 26.3)
 
 - Minecraft **26.3**
 - Fabric Loader **0.20.1+**
 - Fabric API
 - [Mod Menu](https://modrinth.com/mod/modmenu) (optional, only provides the config entry point)
 
-## Building
+## Building (Fabric 26.3)
 
 Loom 1.19 requires **JDK 25 to run Gradle**, while the produced bytecode targets Java 25 (what the
 game requires).
@@ -92,7 +99,7 @@ export JAVA_HOME="/path/to/jdk-25"
 ./gradlew build
 ```
 
-Output: `build/libs/linearaim-1.1.0.jar`
+Output: `build/libs/linearaim-1.2.0.jar`
 
 All dependencies come from official sources: `services.gradle.org` (Gradle distribution),
 Maven Central, Fabric Maven and Terraformers Maven.
@@ -103,6 +110,19 @@ If you are on a slow connection in mainland China, you can point them at a local
   `https://mirrors.cloud.tencent.com/gradle/gradle-9.8.2-bin.zip`
 - Add `https://maven.aliyun.com/repository/public` to `repositories` in both `settings.gradle.kts`
   and `build.gradle.kts`
+
+## Building Forge 1.8.9
+
+The Forge 1.8.9 build is a separate Gradle 2.7 project in [`forge-1.8.9/`](forge-1.8.9/README.md).
+It requires **JDK 8**, and its jar has no mod dependencies:
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-8.0.504.1-hotspot"
+cd forge-1.8.9
+.\gradlew.bat clean build
+```
+
+Output: `forge-1.8.9/build/libs/linearaim-1.2.0.jar`.
 
 ## Contributing and branch policy
 
