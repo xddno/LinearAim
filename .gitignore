@@ -28,9 +28,13 @@ bin/
 
 *.DS_Store
 
-# minecraft runtime
+# fabric
 
 run/
+
+# forge 1.8.9
+
+forge-1.8.9/run/
 
 # java
 
