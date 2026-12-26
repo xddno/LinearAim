@@ -4,81 +4,89 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.annotations.SerializedName;
 import com.linearaim.LinearAim;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 
+import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Locale;
 
 /**
- * LinearAim 的配置，保存在 {@code config/linearaim.json}。
+ * LinearAim configuration, stored at {@code config/linearaim.json}.
  *
- * <p>参数语义完全对齐主流 FPS：
+ * <p>Parameters use mainstream FPS semantics:
  * <pre>
- *   每计数转角(水平) = sensitivity * m_yaw
- *   每计数转角(垂直) = sensitivity * m_pitch * sensitivity_y_scale
+ *   degrees per count (horizontal) = sensitivity * m_yaw
+ *   degrees per count (vertical)   = sensitivity * m_pitch * sensitivity_y_scale
  * </pre>
- * 其中 {@code sensitivity} 就是主流 FPS 里那个数，{@code m_yaw} / {@code m_pitch} 是"度/计数"，
- * 默认 0.022。所以在主流 FPS 里用 6.25，这里也填 6.25 即可。
- *
- * <p>Minecraft 的 {@code Entity#turn} 会把 turn 参数乘以 0.15 得到度数，因此这里
- * 需要把主流 FPS 的度数换算成乘数：{@code multiplier = sensitivity * m / 0.15}。
  */
 public final class LinearAimConfig {
-	/** 当前配置格式版本：2 起 sensitivity 使用角度语义。 */
+	/** Current format version: from 2 onward sensitivity uses the angle-based scale. */
 	private static final int CONFIG_VERSION = 2;
 
-	/** 灵敏度可调范围与步长（1 step = 0.005）。 */
+	/** Sensitivity range and step (1 step = 0.005). */
 	public static final double MIN_SENSITIVITY = 0.05D;
 	public static final double MAX_SENSITIVITY = 30.0D;
 	public static final double SENSITIVITY_STEP = 0.005D;
 
-	/** sensitivity_y_scale 范围与步长。 */
+	/** sensitivity_y_scale range and step. */
 	public static final double MIN_Y_SCALE = 0.1D;
 	public static final double MAX_Y_SCALE = 3.0D;
 	public static final double Y_SCALE_STEP = 0.01D;
 
-	/** m_yaw / m_pitch 范围与步长。 */
+	/** m_yaw / m_pitch range and step. */
 	public static final double MIN_M = 0.001D;
 	public static final double MAX_M = 0.100D;
 	public static final double M_STEP = 0.001D;
 
 	public static final double DEFAULT_M = AimMath.DEFAULT_DEGREES_PER_COUNT;
 	public static final double DEFAULT_Y_SCALE = 1.0D;
-	/** 原版默认手感对应的线性灵敏度（约 6.82）。 */
+	/** Linear sensitivity matching the vanilla default feel (about 6.82). */
 	public static final double DEFAULT_SENSITIVITY = 6.82D;
 
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-	private static final Path PATH = FabricLoader.getInstance().getConfigDir().resolve("linearaim.json");
-
+	private static Path path;
 	private static LinearAimConfig instance;
 
-	/** 配置格式版本，用于把旧配置迁移到角度语义。 */
+	/** Configuration format version, used to migrate old configs to the angle-based scale. */
 	public int configVersion = 0;
 
-	/** 是否启用线性灵敏度。关闭后完全回到原版行为。 */
+	/** Whether linear sensitivity is enabled. Disabling restores vanilla behaviour. */
 	public boolean enabled = true;
 
-	/** 线性灵敏度：每计数转角 = sensitivity * m_yaw 度。 */
+	/** Linear sensitivity: degrees per count = sensitivity * m_yaw. */
 	public double sensitivity = DEFAULT_SENSITIVITY;
 
-	/** 垂直方向额外倍率（主流 FPS 的 sensitivity_y_scale）。 */
+	/** Additional vertical multiplier (sensitivity_y_scale). */
 	public double sensitivityYScale = DEFAULT_Y_SCALE;
 
-	/** 水平角度系数（主流 FPS 的 m_yaw），单位：度/计数。 */
+	/** Horizontal angle factor (m_yaw), in degrees per count. */
 	public double mYaw = DEFAULT_M;
 
-	/** 垂直角度系数（主流 FPS 的 m_pitch），单位：度/计数。 */
+	/** Vertical angle factor (m_pitch), in degrees per count. */
 	public double mPitch = DEFAULT_M;
 
-	/** 反转 Y 轴（会接管原版的"反转鼠标"设置）。 */
+	/** Invert the Y axis (overrides vanilla's "Invert Mouse" option). */
 	public boolean invertY = false;
 
-	/** 旧版本的字段名，仅用于把老配置迁移到 sensitivityYScale。 */
+	/** Old field name, kept so old configs migrate to sensitivityYScale. */
 	@SerializedName("verticalSensitivity")
 	private Double legacyVerticalSensitivity;
+
+	/** Called from the mod's pre-initialization event. */
+	public static void setConfigDirectory(Path configDirectory) {
+		path = configDirectory.resolve("linearaim.json");
+	}
+
+	private static Path configPath() {
+		if (path == null) {
+			// Defensive fallback for early access before the pre-init event.
+			path = new File(Minecraft.getMinecraft().mcDataDir, "config").toPath().resolve("linearaim.json");
+		}
+		return path;
+	}
 
 	public static LinearAimConfig get() {
 		if (instance == null) {
@@ -88,16 +96,18 @@ public final class LinearAimConfig {
 	}
 
 	private static LinearAimConfig load() {
-		if (Files.exists(PATH)) {
+		Path configPath = configPath();
+		if (Files.exists(configPath)) {
 			try {
-				LinearAimConfig loaded = GSON.fromJson(Files.readString(PATH), LinearAimConfig.class);
+				String json = new String(Files.readAllBytes(configPath), StandardCharsets.UTF_8);
+				LinearAimConfig loaded = GSON.fromJson(json, LinearAimConfig.class);
 				if (loaded != null) {
 					loaded.migrateLegacy();
 					loaded.sanitize();
 					return loaded;
 				}
-			} catch (Exception e) {
-				LinearAim.LOGGER.warn("读取 LinearAim 配置失败，将使用默认值", e);
+			} catch (Exception exception) {
+				LinearAim.LOGGER.warn("Failed to read LinearAim config, using defaults", exception);
 			}
 		}
 
@@ -109,9 +119,8 @@ public final class LinearAimConfig {
 	}
 
 	/**
-	 * 旧格式（v1）的 sensitivity 是"原版转速乘数"，与主流 FPS 的数值没有对应关系
-	 * （旧值 6.25 在新语义下等于 42.6），等价迁移只会让人以为"还是太快"。
-	 * 因此这里先备份旧文件，再把 sensitivity 重置为默认值，其余参数保留。
+	 * V1 sensitivity was the raw vanilla turn multiplier. Back up the old file and reset
+	 * only sensitivity to the new default; all other parameters are preserved.
 	 */
 	private void migrateLegacy() {
 		if (this.legacyVerticalSensitivity != null) {
@@ -122,46 +131,46 @@ public final class LinearAimConfig {
 			backupLegacyFile();
 			this.sensitivity = DEFAULT_SENSITIVITY;
 			this.configVersion = CONFIG_VERSION;
-			LinearAim.LOGGER.info("检测到旧版配置，已将 sensitivity 重置为默认的线性数值 {}（旧文件备份为 linearaim.json.v1.bak）",
+			LinearAim.LOGGER.info("Old LinearAim config detected; sensitivity reset to {} (backup: linearaim.json.v1.bak)",
 					String.format(Locale.ROOT, "%.3f", DEFAULT_SENSITIVITY));
 		}
 	}
 
-	/** 迁移前把旧配置复制一份，任何情况下都不丢数据。 */
 	private static void backupLegacyFile() {
 		try {
-			Path backup = PATH.resolveSibling("linearaim.json.v1.bak");
-			if (!Files.exists(backup) && Files.exists(PATH)) {
-				Files.copy(PATH, backup);
+			Path configPath = configPath();
+			Path backup = configPath.resolveSibling("linearaim.json.v1.bak");
+			if (!Files.exists(backup) && Files.exists(configPath)) {
+				Files.copy(configPath, backup);
 			}
-		} catch (IOException e) {
-			LinearAim.LOGGER.warn("备份旧配置失败", e);
+		} catch (IOException exception) {
+			LinearAim.LOGGER.warn("Failed to back up old LinearAim config", exception);
 		}
 	}
 
 	/**
-	 * 首次使用（还没有配置文件）时，把原版灵敏度换算成等效的线性灵敏度，
-	 * 这样装上模组后手感不会突然变化。
+	 * On first launch without a config, convert the current vanilla slider value to the
+	 * equivalent linear sensitivity so installing the mod does not change the feel.
 	 */
 	private void migrateFromVanilla() {
 		try {
-			Minecraft minecraft = Minecraft.getInstance();
-			if (minecraft != null && minecraft.options != null) {
-				double vanilla = minecraft.options.sensitivity().get();
+			Minecraft minecraft = Minecraft.getMinecraft();
+			if (minecraft != null && minecraft.gameSettings != null) {
+				double vanilla = minecraft.gameSettings.mouseSensitivity;
 				this.sensitivity = AimMath.clamp(
 						AimMath.snap(AimMath.vanillaMultiplier(vanilla)
 								* AimMath.vanillaEquivalentSensitivity(), SENSITIVITY_STEP),
 						MIN_SENSITIVITY, MAX_SENSITIVITY);
-				LinearAim.LOGGER.info("已从原版灵敏度 {} 换算为线性灵敏度 {}",
+				LinearAim.LOGGER.info("Converted vanilla sensitivity {} to linear sensitivity {}",
 						String.format(Locale.ROOT, "%.3f", vanilla),
 						String.format(Locale.ROOT, "%.3f", this.sensitivity));
 			}
 		} catch (Throwable throwable) {
-			LinearAim.LOGGER.warn("无法读取原版灵敏度，使用默认值", throwable);
+			LinearAim.LOGGER.warn("Could not read vanilla sensitivity, using defaults", throwable);
 		}
 	}
 
-	/** 校正越界或未吸附的数值。 */
+	/** Clamp and snap out-of-range values. */
 	public void sanitize() {
 		this.sensitivity = AimMath.clamp(
 				AimMath.snap(this.sensitivity, SENSITIVITY_STEP), MIN_SENSITIVITY, MAX_SENSITIVITY);
@@ -188,20 +197,17 @@ public final class LinearAimConfig {
 		return AimMath.clamp(AimMath.snap(this.mPitch, M_STEP), MIN_M, MAX_M);
 	}
 
-	/**
-	 * 垂直方向相对于水平的额外倍率。
-	 * 水平倍率已经包含在 {@code sensitivity * m_yaw} 里，这里只处理剩下的部分。
-	 */
+	/** Vertical multiplier relative to horizontal. */
 	public double getPitchScale() {
 		return (getMPitch() / getMYaw()) * getSensitivityYScale();
 	}
 
-	/** 每计数转多少度（水平）。 */
+	/** Degrees per count (horizontal). */
 	public double degreesPerCount() {
 		return getSensitivity() * getMYaw();
 	}
 
-	/** 以 0.005 为单位步进（step 可以是负数）。 */
+	/** Move sensitivity by the given number of 0.005 steps. */
 	public void nudgeSensitivity(double step) {
 		this.sensitivity = AimMath.clamp(
 				AimMath.snap(this.sensitivity + step, SENSITIVITY_STEP),
@@ -219,10 +225,11 @@ public final class LinearAimConfig {
 
 	public void save() {
 		try {
-			Files.createDirectories(PATH.getParent());
-			Files.writeString(PATH, GSON.toJson(this));
-		} catch (IOException e) {
-			LinearAim.LOGGER.error("保存 LinearAim 配置失败: {}", PATH, e);
+			Path configPath = configPath();
+			Files.createDirectories(configPath.getParent());
+			Files.write(configPath, GSON.toJson(this).getBytes(StandardCharsets.UTF_8));
+		} catch (IOException exception) {
+			LinearAim.LOGGER.error("Failed to save LinearAim config: " + configPath(), exception);
 		}
 	}
 }

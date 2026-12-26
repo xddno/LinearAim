@@ -1,30 +1,32 @@
 package com.linearaim;
 
-import net.fabricmc.api.ModInitializer;
+import com.linearaim.client.LinearAimClient;
+import com.linearaim.client.config.LinearAimConfig;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.common.event.FMLInitializationEvent;
+import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
-import net.minecraft.resources.Identifier;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-public class LinearAim implements ModInitializer {
+@Mod(
+		modid = LinearAim.MOD_ID,
+		name = "LinearAim",
+		version = "1.2.0",
+		clientSideOnly = true,
+		acceptableRemoteVersions = "*",
+		acceptedMinecraftVersions = "[1.8.9]"
+)
+public final class LinearAim {
 	public static final String MOD_ID = "linearaim";
+	public static final Logger LOGGER = LogManager.getLogger(MOD_ID);
 
-	// This logger is used to write text to the console and the log file.
-	// It is considered best practice to use your mod id as the logger's name.
-	// That way, it's clear which mod wrote info, warnings, and errors.
-	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
-
-	@Override
-	public void onInitialize() {
-		// This code runs as soon as Minecraft is in a mod-load-ready state.
-		// However, some things (like resources) may still be uninitialized.
-		// Proceed with mild caution.
-
-		LOGGER.info("Hello Fabric world!");
+	@Mod.EventHandler
+	public void preInit(FMLPreInitializationEvent event) {
+		LinearAimConfig.setConfigDirectory(event.getModConfigurationDirectory().toPath());
 	}
 
-	public static Identifier id(String path) {
-		return Identifier.fromNamespaceAndPath(MOD_ID, path);
+	@Mod.EventHandler
+	public void init(FMLInitializationEvent event) {
+		LinearAimClient.init();
 	}
 }

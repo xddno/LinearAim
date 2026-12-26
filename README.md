@@ -13,9 +13,10 @@ Vanilla uses a cubic curve: the slider value is mapped to `f = slider * 0.6 + 0.
 turn speed is `8 * f³`. The low end feels mushy while the high end suddenly becomes twitchy, which
 makes it hard to keep the same muscle memory across games.
 
-LinearAim takes over `MouseHandler#turnPlayer` so that turn speed is **strictly proportional** to
-the sensitivity value, and bypasses the vanilla sensitivity setting entirely — no matter how you
-drag the vanilla slider, it has no effect.
+For Minecraft 1.8.9, LinearAim embeds a small Forge coremod that replaces the sensitivity value
+read by `EntityRenderer#updateCameraAndRender` and scales the Y mouse delta. Turn speed is
+**strictly proportional** to the configured sensitivity, and the vanilla slider has no effect
+while the mod is enabled. No external coremod or companion mod is used.
 
 ## Parameters
 
@@ -36,8 +37,8 @@ degrees per count (vertical)   = sensitivity × m_pitch × sensitivity_y_scale
 ```
 
 So `sensitivity 6.25` with `m_yaw 0.022` gives 0.1375° per count — identical to what the same
-numbers produce elsewhere. Minecraft's `Entity#turn` multiplies the turn argument by 0.15 to obtain
-degrees, so the mod converts using `0.15 / 0.022`.
+numbers produce elsewhere. Minecraft multiplies the mouse turn input by 0.15 to obtain degrees,
+so the mod converts using `0.15 / 0.022`.
 
 Vanilla's default feel (slider at 50%, i.e. 0.15° per count) corresponds to **6.818**, which is why
 the default is `6.820`. DPI does not affect this conversion — it only determines eDPI, and the unit
@@ -47,7 +48,7 @@ Notes:
 
 - On first launch (no config file yet) the vanilla sensitivity is converted into an equivalent
   linear value, so installing the mod does not change how the game feels
-- While scoping (spyglass), vanilla's 1/8 sensitivity reduction is preserved
+- Smooth camera mode uses the same linear horizontal scaling
 - Config file: `config/linearaim.json`
 
 ## In-game commands (client)
@@ -65,44 +66,49 @@ Notes:
 
 ## GUI
 
-- The "Config" button inside Mod Menu
-- Or press **F10** in game
+- Press **F10** in game, or use `/linearaim`
 
 Two pages:
 
 - **Sensitivity**: slider (`−` / `+` in 0.005 steps) and an exact input box (type `1.625` directly)
 - **Advanced**: `m_yaw`, `m_pitch`, `sensitivity_y_scale`, invert Y, master switch
 
-With a slider focused, `←` / `→` adjusts it by one step.
+On the Sensitivity page, `←` / `→` adjusts sensitivity by one step.
 
 ## Requirements
 
-- Minecraft **26.3**
-- Fabric Loader **0.20.1+**
-- Fabric API
-- [Mod Menu](https://modrinth.com/mod/modmenu) (optional, only provides the config entry point)
+- Minecraft **1.8.9**
+- Forge **11.15.1.2318**
+- No other mods, Mixin, Fabric API or Mod Menu
 
 ## Building
 
-Loom 1.19 requires **JDK 25 to run Gradle**, while the produced bytecode targets Java 25 (what the
-game requires).
+ForgeGradle 2.1 and Gradle 2.7 require **JDK 8**.
 
 ```bash
-export JAVA_HOME="/path/to/jdk-25"
+export JAVA_HOME="/path/to/jdk-8"
 ./gradlew build
 ```
 
-Output: `build/libs/linearaim-1.1.0.jar`
+On Windows:
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-8.0.504.1-hotspot"
+.\gradlew.bat build
+```
+
+Output: `build/libs/linearaim-1.2.0.jar`. Put that jar in the `mods` folder of a Forge 1.8.9
+installation.
 
 All dependencies come from official sources: `services.gradle.org` (Gradle distribution),
-Maven Central, Fabric Maven and Terraformers Maven.
+Maven Central and Forge Maven. The embedded coremod ships inside this jar, so no third-party mod
+or coremod is required.
 
 If you are on a slow connection in mainland China, you can point them at a local mirror:
 
 - Replace `distributionUrl` in `gradle/wrapper/gradle-wrapper.properties` with
-  `https://mirrors.cloud.tencent.com/gradle/gradle-9.8.2-bin.zip`
-- Add `https://maven.aliyun.com/repository/public` to `repositories` in both `settings.gradle.kts`
-  and `build.gradle.kts`
+  `https://mirrors.cloud.tencent.com/gradle/gradle-2.7-bin.zip`
+- Add `https://maven.aliyun.com/repository/public` to the repositories in `build.gradle`
 
 ## Contributing and branch policy
 
@@ -127,14 +133,8 @@ git config core.hooksPath .githooks
   rights belong to Mojang / Microsoft and are governed by the
   [Minecraft EULA](https://account.mojang.com/documents/minecraft_eula). MIT covers only the
   original code in this repository, not Minecraft itself.
-- Builds use **Mojang's official mappings** (`loom.officialMojangMappings()`) through Fabric Loom.
-  Under Mojang's terms the mappings may be copied and used for development purposes, but may not be
-  redistributed complete and unmodified. This project **does not distribute any mapping files**:
-  Loom fetches them from Mojang's servers at build time and caches them locally.
-- The published jar is processed by `remapJar`, so all internal references use Fabric
-  **intermediary** names (`class_xxx` / `method_xxx`) and contain no readable names from Mojang's
-  mappings.
+- Builds use ForgeGradle 2.1 and the MCP `stable_20` mappings. The build downloads mapping data
+  into the local Gradle cache; this project **does not distribute any mapping files**.
+- `reobfJar` turns the published jar's game references into Forge SRG names. Minecraft code and
+  decompiled output are not included in the repository or in the release jar.
 - Parts of this project's code were generated with the assistance of AI.
-
-If you want to avoid the Mojang mapping licensing question entirely, switch `build.gradle.kts` to
-the CC0 Yarn mappings — at the cost of rewriting the source against Yarn's naming.

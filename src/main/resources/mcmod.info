@@ -1,0 +1,16 @@
+[
+  {
+    "modid": "linearaim",
+    "name": "LinearAim",
+    "description": "Linear mouse sensitivity for Minecraft 1.8.9, with FPS-style parameters. Open the config with F10 or /linearaim. No other mods are required. Parts of the code were generated with AI assistance.",
+    "version": "${version}",
+    "mcversion": "${mcversion}",
+    "url": "https://github.com/xddno/LinearAim",
+    "authorList": [
+      "xddno"
+    ],
+    "credits": "Parts of this project's code were generated with the assistance of AI.",
+    "logoFile": "assets/linearaim/icon.png",
+    "useDependencyInformation": false
+  }
+]
