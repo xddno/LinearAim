@@ -21,7 +21,7 @@ Two builds are maintained in this repository:
 
 | Target | Directory | Runtime dependencies |
 | --- | --- | --- |
-| Minecraft 26.3 Fabric | repository root | Fabric Loader, Fabric API, optional Mod Menu |
+| Minecraft 1.21.11 / 26.3 Fabric | repository root | Fabric Loader, Fabric API, optional Mod Menu |
 | Minecraft 1.8.9 Forge | [`forge-1.8.9/`](forge-1.8.9/README.md) | Minecraft and Forge only |
 
 ## Parameters
@@ -82,10 +82,10 @@ Two pages:
 
 With a slider focused, `←` / `→` adjusts it by one step.
 
-## Requirements (Fabric 26.3)
+## Requirements (Fabric 1.21.11 / 26.3)
 
-- Minecraft **26.3**
-- Fabric Loader **0.20.1+**
+- Minecraft **1.21.11** or **26.3**
+- Fabric Loader
 - Fabric API
 - [Mod Menu](https://modrinth.com/mod/modmenu) (optional, only provides the config entry point)
 

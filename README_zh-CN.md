@@ -18,7 +18,7 @@ LinearAim 直接接管 `MouseHandler#turnPlayer`，让转向速度与灵敏度�
 
 | 目标 | 目录 | 运行时依赖 |
 | --- | --- | --- |
-| Minecraft 26.3 Fabric | 仓库根目录 | Fabric Loader、Fabric API、可选 Mod Menu |
+| Minecraft 1.21.11 / 26.3 Fabric | 仓库根目录 | Fabric Loader、Fabric API、可选 Mod Menu |
 | Minecraft 1.8.9 Forge | [`forge-1.8.9/`](forge-1.8.9/README_zh-CN.md) | 仅 Minecraft 和 Forge |
 
 ## 参数
@@ -76,10 +76,10 @@ DPI 不影响这个换算，它只决定 eDPI，两边口径相同。
 
 滑块获得焦点后按 `←` / `→` 可以按 1 step 微调。
 
-## 运行环境（Fabric 26.3）
+## 运行环境（Fabric 1.21.11 / 26.3）
 
-- Minecraft **26.3**
-- Fabric Loader **0.20.1+**
+- Minecraft **1.21.11** 或 **26.3**
+- Fabric Loader
 - Fabric API
 - [Mod Menu](https://modrinth.com/mod/modmenu)（可选，只用于提供配置入口）
 
