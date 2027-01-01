@@ -1,7 +1,8 @@
 package com.linearaim.client;
 
-import com.linearaim.client.config.AimMath;
 import com.linearaim.client.config.LinearAimConfig;
+import com.linearaim.core.AimMath;
+import com.linearaim.core.LinearAimSettings;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
@@ -40,7 +41,7 @@ public final class LinearAimCommand {
 												DoubleArgumentType.doubleArg(LinearAimConfig.MIN_SENSITIVITY,
 														LinearAimConfig.MAX_SENSITIVITY))
 										.executes(context -> {
-											LinearAimConfig config = LinearAimConfig.get();
+											LinearAimSettings config = LinearAimConfig.get();
 											double value = DoubleArgumentType.getDouble(context, "value");
 											config.sensitivity = AimMath.clamp(
 													AimMath.snap(value, LinearAimConfig.SENSITIVITY_STEP),
@@ -54,7 +55,7 @@ public final class LinearAimCommand {
 												DoubleArgumentType.doubleArg(LinearAimConfig.MIN_Y_SCALE,
 														LinearAimConfig.MAX_Y_SCALE))
 										.executes(context -> {
-											LinearAimConfig config = LinearAimConfig.get();
+											LinearAimSettings config = LinearAimConfig.get();
 											double value = DoubleArgumentType.getDouble(context, "value");
 											config.sensitivityYScale = AimMath.clamp(
 													AimMath.snap(value, LinearAimConfig.Y_SCALE_STEP),
@@ -69,7 +70,7 @@ public final class LinearAimCommand {
 												DoubleArgumentType.doubleArg(LinearAimConfig.MIN_M,
 														LinearAimConfig.MAX_M))
 										.executes(context -> {
-											LinearAimConfig config = LinearAimConfig.get();
+											LinearAimSettings config = LinearAimConfig.get();
 											double value = DoubleArgumentType.getDouble(context, "value");
 											config.mYaw = AimMath.clamp(
 													AimMath.snap(value, LinearAimConfig.M_STEP),
@@ -83,7 +84,7 @@ public final class LinearAimCommand {
 												DoubleArgumentType.doubleArg(LinearAimConfig.MIN_M,
 														LinearAimConfig.MAX_M))
 										.executes(context -> {
-											LinearAimConfig config = LinearAimConfig.get();
+											LinearAimSettings config = LinearAimConfig.get();
 											double value = DoubleArgumentType.getDouble(context, "value");
 											config.mPitch = AimMath.clamp(
 													AimMath.snap(value, LinearAimConfig.M_STEP),
@@ -95,7 +96,7 @@ public final class LinearAimCommand {
 						.then(ClientCommands.literal("invertY")
 								.then(ClientCommands.argument("value", BoolArgumentType.bool())
 										.executes(context -> {
-											LinearAimConfig config = LinearAimConfig.get();
+											LinearAimSettings config = LinearAimConfig.get();
 											config.invertY = BoolArgumentType.getBool(context, "value");
 											config.save();
 											context.getSource().sendFeedback(Component.literal(
@@ -105,7 +106,7 @@ public final class LinearAimCommand {
 						.then(ClientCommands.literal("enabled")
 								.then(ClientCommands.argument("value", BoolArgumentType.bool())
 										.executes(context -> {
-											LinearAimConfig config = LinearAimConfig.get();
+											LinearAimSettings config = LinearAimConfig.get();
 											config.enabled = BoolArgumentType.getBool(context, "value");
 											config.save();
 											context.getSource().sendFeedback(Component.literal(
@@ -116,7 +117,7 @@ public final class LinearAimCommand {
 										})))
 						.then(ClientCommands.literal("reset")
 								.executes(context -> {
-									LinearAimConfig config = LinearAimConfig.get();
+									LinearAimSettings config = LinearAimConfig.get();
 									config.resetToDefaults();
 									config.save();
 									context.getSource().sendFeedback(
@@ -133,7 +134,7 @@ public final class LinearAimCommand {
 	}
 
 	private static void printAll(FabricClientCommandSource source) {
-		LinearAimConfig config = LinearAimConfig.get();
+		LinearAimSettings config = LinearAimConfig.get();
 		source.sendFeedback(Component.literal("[LinearAim]"));
 		reply(source, "sensitivity", config.getSensitivity(), 3);
 		reply(source, "sensitivity_y_scale", config.getSensitivityYScale(), 2);

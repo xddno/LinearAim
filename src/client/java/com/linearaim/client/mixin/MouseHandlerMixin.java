@@ -1,7 +1,8 @@
 package com.linearaim.client.mixin;
 
-import com.linearaim.client.config.AimMath;
 import com.linearaim.client.config.LinearAimConfig;
+import com.linearaim.core.AimMath;
+import com.linearaim.core.LinearAimSettings;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.OptionInstance;
@@ -43,7 +44,7 @@ public abstract class MouseHandlerMixin {
 			)
 	)
 	private Object linearaim$replaceSensitivity(OptionInstance<?> option) {
-		LinearAimConfig config = LinearAimConfig.get();
+		LinearAimSettings config = LinearAimConfig.get();
 		if (!config.enabled) {
 			return option.get();
 		}
@@ -67,7 +68,7 @@ public abstract class MouseHandlerMixin {
 			)
 	)
 	private static void linearaim$applyAxisSettings(Args args) {
-		LinearAimConfig config = LinearAimConfig.get();
+		LinearAimSettings config = LinearAimConfig.get();
 		if (!config.enabled) {
 			return;
 		}

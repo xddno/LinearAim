@@ -11,7 +11,7 @@ import org.apache.logging.log4j.Logger;
 @Mod(
 		modid = LinearAim.MOD_ID,
 		name = "LinearAim",
-		version = "1.2.0",
+		version = BuildInfo.VERSION,
 		clientSideOnly = true,
 		acceptableRemoteVersions = "*",
 		acceptedMinecraftVersions = "[1.8.9]"

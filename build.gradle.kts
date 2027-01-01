@@ -23,6 +23,15 @@ loom {
 	}
 }
 
+sourceSets {
+	main {
+		java.srcDir("common/src/main/java")
+	}
+	test {
+		java.srcDir("common/src/test/java")
+	}
+}
+
 dependencies {
 	// To change the versions see the gradle.properties file
 	minecraft("com.mojang:minecraft:${providers.gradleProperty("minecraft_version").get()}")
@@ -34,6 +43,10 @@ dependencies {
 	// Mod Menu：仅编译期需要，运行时若未安装则通过内置按键打开配置界面
 	compileOnly("com.terraformersmc:modmenu:${providers.gradleProperty("modmenu_version").get()}")
 	runtimeOnly("com.terraformersmc:modmenu:${providers.gradleProperty("modmenu_version").get()}")
+
+	testImplementation(platform("org.junit:junit-bom:5.11.4"))
+	testImplementation("org.junit.jupiter:junit-jupiter")
+	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 tasks.processResources {
@@ -49,6 +62,10 @@ tasks.withType<JavaCompile>().configureEach {
 	options.release = 25
 }
 
+tasks.test {
+	useJUnitPlatform()
+}
+
 java {
 	// Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task
 	// if it is present.
@@ -59,7 +76,10 @@ java {
 	targetCompatibility = JavaVersion.VERSION_25
 }
 
+val artifactName = "linearaim-${project.version}-mc${providers.gradleProperty("minecraft_version").get()}-fabric.jar"
+
 tasks.jar {
+	archiveFileName.set(artifactName)
 	val projectName = project.name
 	inputs.property("projectName", projectName)
 

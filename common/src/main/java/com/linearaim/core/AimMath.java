@@ -1,18 +1,16 @@
-package com.linearaim.client.config;
+package com.linearaim.core;
 
 /**
- * 灵敏度换算工具。
+ * 灵敏度换算工具，只依赖 JDK，供所有加载器和 Minecraft 版本共享。
  *
- * <p>原版的鼠标转向速度由 {@code MouseHandler#turnPlayer} 计算：
+ * <p>原版的鼠标转向速度由当前版本的鼠标处理器计算：
  * <pre>
  *   f = 原版滑块值 * 0.6 + 0.2
  *   最终乘数 = 8 * f^3
  * </pre>
- * 这条三次曲线就是原版"灵敏度不线性"的根源（滑块 0.5 时乘数恰好为 1.0）。
  *
- * <p>LinearAim 的做法是把这个乘数直接当成线性值使用：把目标乘数反解成一个
- * "等效的原版滑块值"喂回原版公式，原版就会算出我们想要的线性乘数。这样
- * 开镜降敏（1/8）、平滑视角、反转轴等原版行为全部保持原样。
+ * <p>LinearAim 把目标乘数反解成等效滑块值，交回原版公式，从而保留各版本原有的
+ * 开镜降敏、平滑视角和反转轴逻辑。
  */
 public final class AimMath {
 	private AimMath() {

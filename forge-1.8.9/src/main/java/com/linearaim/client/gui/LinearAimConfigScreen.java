@@ -1,7 +1,8 @@
 package com.linearaim.client.gui;
 
-import com.linearaim.client.config.AimMath;
 import com.linearaim.client.config.LinearAimConfig;
+import com.linearaim.core.AimMath;
+import com.linearaim.core.LinearAimSettings;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiTextField;
@@ -37,7 +38,7 @@ public class LinearAimConfigScreen extends GuiScreen {
 	private static final int DONE_BUTTON = 31;
 
 	private final GuiScreen parent;
-	private final LinearAimConfig config = LinearAimConfig.get();
+	private final LinearAimSettings config = LinearAimConfig.get();
 
 	private int page = PAGE_BASIC;
 	private int top;

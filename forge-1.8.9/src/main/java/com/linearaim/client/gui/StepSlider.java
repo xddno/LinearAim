@@ -1,6 +1,6 @@
 package com.linearaim.client.gui;
 
-import com.linearaim.client.config.AimMath;
+import com.linearaim.core.AimMath;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiButton;

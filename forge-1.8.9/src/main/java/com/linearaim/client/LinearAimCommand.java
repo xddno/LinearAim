@@ -1,7 +1,8 @@
 package com.linearaim.client;
 
-import com.linearaim.client.config.AimMath;
 import com.linearaim.client.config.LinearAimConfig;
+import com.linearaim.core.AimMath;
+import com.linearaim.core.LinearAimSettings;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommand;
 import net.minecraft.command.ICommandSender;
@@ -43,7 +44,7 @@ public final class LinearAimCommand implements ICommand {
 
 	@Override
 	public void processCommand(ICommandSender sender, String[] args) throws CommandException {
-		LinearAimConfig config = LinearAimConfig.get();
+		LinearAimSettings config = LinearAimConfig.get();
 		if (args.length == 0) {
 			printAll(sender, config);
 			return;
@@ -149,7 +150,7 @@ public final class LinearAimCommand implements ICommand {
 				+ String.format(Locale.ROOT, "%." + decimals + "f", value));
 	}
 
-	private static void printAll(ICommandSender sender, LinearAimConfig config) {
+	private static void printAll(ICommandSender sender, LinearAimSettings config) {
 		message(sender, "[LinearAim]");
 		reply(sender, "sensitivity", config.getSensitivity(), 3);
 		reply(sender, "sensitivity_y_scale", config.getSensitivityYScale(), 2);

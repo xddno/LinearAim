@@ -1,7 +1,8 @@
 package com.linearaim.client.gui;
 
-import com.linearaim.client.config.AimMath;
 import com.linearaim.client.config.LinearAimConfig;
+import com.linearaim.core.AimMath;
+import com.linearaim.core.LinearAimSettings;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Checkbox;
@@ -21,7 +22,7 @@ public class LinearAimConfigScreen extends Screen {
 	private static final int PAGE_ADVANCED = 1;
 
 	private final Screen parent;
-	private final LinearAimConfig config = LinearAimConfig.get();
+	private final LinearAimSettings config = LinearAimConfig.get();
 
 	private int page = PAGE_BASIC;
 	private int top;
