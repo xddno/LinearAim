@@ -1,6 +1,6 @@
 package com.linearaim.client.gui;
 
-import com.linearaim.client.config.AimMath;
+import com.linearaim.core.AimMath;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;

@@ -24,6 +24,9 @@ Two builds are maintained in this repository:
 | Minecraft 1.21.11 / 26.3 Fabric | repository root | Fabric Loader, Fabric API, optional Mod Menu |
 | Minecraft 1.8.9 Forge | [`forge-1.8.9/`](forge-1.8.9/README.md) | Minecraft and Forge only |
 
+Both target adapters share the pure-Java `common/` core (a Java 8 API subset). Loader- and
+version-specific code stays in the target directory, and every target keeps its own Gradle wrapper.
+
 ## Parameters
 
 | Parameter | Default | Range / step | Description |
@@ -99,7 +102,8 @@ export JAVA_HOME="/path/to/jdk-25"
 ./gradlew build
 ```
 
-Output: `build/libs/linearaim-1.2.0.jar`
+Output: `build/libs/linearaim-1.2.0-mc26.3-fabric.jar`. `./gradlew build` also runs the shared core
+unit tests.
 
 All dependencies come from official sources: `services.gradle.org` (Gradle distribution),
 Maven Central, Fabric Maven and Terraformers Maven.
@@ -122,7 +126,7 @@ cd forge-1.8.9
 .\gradlew.bat clean build
 ```
 
-Output: `forge-1.8.9/build/libs/linearaim-1.2.0.jar`.
+Output: `forge-1.8.9/build/libs/linearaim-1.2.0-mc1.8.9-forge.jar`.
 
 ## Contributing and branch policy
 
@@ -147,14 +151,11 @@ git config core.hooksPath .githooks
   rights belong to Mojang / Microsoft and are governed by the
   [Minecraft EULA](https://account.mojang.com/documents/minecraft_eula). MIT covers only the
   original code in this repository, not Minecraft itself.
-- Builds use **Mojang's official mappings** (`loom.officialMojangMappings()`) through Fabric Loom.
-  Under Mojang's terms the mappings may be copied and used for development purposes, but may not be
-  redistributed complete and unmodified. This project **does not distribute any mapping files**:
-  Loom fetches them from Mojang's servers at build time and caches them locally.
-- The published jar is processed by `remapJar`, so all internal references use Fabric
-  **intermediary** names (`class_xxx` / `method_xxx`) and contain no readable names from Mojang's
-  mappings.
+- The Fabric 26.3 target uses the unobfuscated Minecraft distribution. No mapping files are used,
+  and `net.fabricmc.fabric-loom` does not remap. Older Fabric targets (1.21.11 and earlier) use
+  `fabric-loom-remap` with the mappings required by that version.
+- Forge 1.8.9 uses MCP `stable_20` during development and ForgeGradle's `reobfJar` for the SRG names
+  used at runtime. Mapping data is downloaded to the local Gradle cache; no mapping files are
+  distributed with the project.
+- The shared `common/` source contains only original project code and no Minecraft or loader code.
 - Parts of this project's code were generated with the assistance of AI.
-
-If you want to avoid the Mojang mapping licensing question entirely, switch `build.gradle.kts` to
-the CC0 Yarn mappings — at the cost of rewriting the source against Yarn's naming.

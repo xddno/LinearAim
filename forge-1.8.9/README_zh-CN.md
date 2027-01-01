@@ -91,7 +91,7 @@ $env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-8.0.504.1-hotspot"
 .\gradlew.bat build
 ```
 
-产物：`build/libs/linearaim-1.2.0.jar`。把它放进 Forge 1.8.9 的 `mods` 目录即可。
+产物：`build/libs/linearaim-1.2.0-mc1.8.9-forge.jar`。把它放进 Forge 1.8.9 的 `mods` 目录即可。
 
 所有依赖都来自官方源：`services.gradle.org`（Gradle 分发）、Maven Central、Forge Maven。
 coremod 已经内置在这个 jar 里，不需要第三方模组或 coremod。

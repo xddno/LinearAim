@@ -17,6 +17,12 @@ version = project.version
 group = project.group
 archivesBaseName = 'linearaim'
 
+def mcVersion = project.property('minecraft_version').toString().split('-')[0]
+def generatedSourceDir = file("$buildDir/generated/source/main/java")
+
+sourceSets.main.java.srcDir '../common/src/main/java'
+sourceSets.main.java.srcDir generatedSourceDir
+
 sourceCompatibility = 1.8
 targetCompatibility = 1.8
 
@@ -34,17 +40,37 @@ repositories {
 dependencies {
 }
 
+task generateBuildInfo {
+    outputs.dir generatedSourceDir
+
+    doLast {
+        def outputFile = new File(generatedSourceDir, 'com/linearaim/BuildInfo.java')
+        outputFile.parentFile.mkdirs()
+        outputFile.text = """package com.linearaim;
+
+public final class BuildInfo {
+    public static final String VERSION = "${project.version}";
+
+    private BuildInfo() {
+    }
+}
+"""
+    }
+}
+
+compileJava.dependsOn generateBuildInfo
+
 tasks.withType(JavaCompile) {
     options.encoding = 'UTF-8'
 }
 
 processResources {
     inputs.property 'version', project.version
-    inputs.property 'mcversion', project.minecraft.version
+    inputs.property 'mcversion', mcVersion
 
     from(sourceSets.main.resources.srcDirs) {
         include 'mcmod.info'
-        expand 'version': project.version, 'mcversion': project.minecraft.version
+        expand 'version': project.version, 'mcversion': mcVersion
     }
 
     from(sourceSets.main.resources.srcDirs) {
@@ -53,6 +79,7 @@ processResources {
 }
 
 jar {
+    classifier = 'mc1.8.9-forge'
     manifest {
         attributes 'FMLCorePlugin': 'com.linearaim.asm.LinearAimCorePlugin',
                 'FMLCorePluginContainsFMLMod': 'true'

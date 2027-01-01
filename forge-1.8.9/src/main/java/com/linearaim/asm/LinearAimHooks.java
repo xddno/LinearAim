@@ -1,7 +1,8 @@
 package com.linearaim.asm;
 
-import com.linearaim.client.config.AimMath;
 import com.linearaim.client.config.LinearAimConfig;
+import com.linearaim.core.AimMath;
+import com.linearaim.core.LinearAimSettings;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.GameSettings;
 
@@ -18,7 +19,7 @@ public final class LinearAimHooks {
 	 * configured linear horizontal multiplier.
 	 */
 	public static float getEffectiveSensitivity(GameSettings settings) {
-		LinearAimConfig config = LinearAimConfig.get();
+		LinearAimSettings config = LinearAimConfig.get();
 		if (!config.enabled) {
 			return settings.mouseSensitivity;
 		}
@@ -31,7 +32,7 @@ public final class LinearAimHooks {
 	 * multiplier is still applied after this method returns.
 	 */
 	public static float scaledMouseY(int deltaY) {
-		LinearAimConfig config = LinearAimConfig.get();
+		LinearAimSettings config = LinearAimConfig.get();
 		if (!config.enabled) {
 			return (float) deltaY;
 		}

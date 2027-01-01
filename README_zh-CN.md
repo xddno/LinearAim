@@ -21,6 +21,9 @@ LinearAim 直接接管 `MouseHandler#turnPlayer`，让转向速度与灵敏度�
 | Minecraft 1.21.11 / 26.3 Fabric | 仓库根目录 | Fabric Loader、Fabric API、可选 Mod Menu |
 | Minecraft 1.8.9 Forge | [`forge-1.8.9/`](forge-1.8.9/README_zh-CN.md) | 仅 Minecraft 和 Forge |
 
+两个目标适配器共享纯 Java 的 `common/` 核心（只使用 Java 8 API 子集）；加载器和版本相关代码
+保留在各自目录中，每个目标继续使用独立的 Gradle Wrapper。
+
 ## 参数
 
 | 参数 | 默认 | 范围 / 步进 | 说明 |
@@ -92,7 +95,7 @@ export JAVA_HOME="/d/Program Files/Eclipse Adoptium/jdk-25.0.5.8-hotspot"
 ./gradlew build
 ```
 
-产物：`build/libs/linearaim-1.2.0.jar`
+产物：`build/libs/linearaim-1.2.0-mc26.3-fabric.jar`。`./gradlew build` 同时会运行共享核心的单元测试。
 
 所有依赖都来自官方源：`services.gradle.org`（Gradle 分发）、Maven Central、Fabric Maven、Terraformers Maven。
 
@@ -112,7 +115,7 @@ cd forge-1.8.9
 .\gradlew.bat clean build
 ```
 
-产物：`forge-1.8.9/build/libs/linearaim-1.2.0.jar`。
+产物：`forge-1.8.9/build/libs/linearaim-1.2.0-mc1.8.9-forge.jar`。
 
 ## 贡献与分支策略
 
@@ -132,8 +135,7 @@ git config core.hooksPath .githooks
 
 - 本项目**自己的代码**采用 [MIT 许可证](LICENSE)，版权归 xddno。
 - 本项目**不包含** Minecraft 的任何代码、资源或反编译产物。Minecraft 及其相关权利归 Mojang / Microsoft 所有，其使用受 [Minecraft EULA](https://account.mojang.com/documents/minecraft_eula) 约束。MIT 仅覆盖本仓库的原创代码，不覆盖 Minecraft。
-- 构建时通过 Fabric Loom 使用 **Mojang 官方混淆映射**（`loom.officialMojangMappings()`）。按 Mojang 的条款，映射可供开发目的复制与使用，但不得完整、未修改地再分发。本项目**不随仓库分发任何映射文件**：映射由 Loom 在构建时从 Mojang 服务器获取并缓存在本地。
-- 发布的 jar 经 `remapJar` 处理，内部引用全部是 Fabric 的 **intermediary** 名称（`class_xxx` / `method_xxx`），不包含 Mojang 映射中的可读名称。
+- Fabric 26.3 目标使用不混淆的 Minecraft 发行版；构建不使用映射文件，`net.fabricmc.fabric-loom` 也不执行重映射。更早的 Fabric 目标（1.21.11 及以前）使用 `fabric-loom-remap` 与该版本需要的映射。
+- Forge 1.8.9 在开发期使用 MCP `stable_20`，发布时由 ForgeGradle 的 `reobfJar` 转换为运行期 SRG 名称。映射数据由 Gradle 下载到本地缓存，本项目不分发映射文件。
+- `common/` 只包含本项目原创代码，不包含 Minecraft 或加载器代码。
 - 本项目部分代码由 AI 辅助生成。
-
-如果你需要完全规避 Mojang 映射的授权争议，可以把 `build.gradle.kts` 换成 CC0 的 Yarn 映射，代价是需要按 Yarn 的命名重写源码。

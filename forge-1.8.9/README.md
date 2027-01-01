@@ -97,7 +97,7 @@ $env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-8.0.504.1-hotspot"
 .\gradlew.bat build
 ```
 
-Output: `build/libs/linearaim-1.2.0.jar`. Put that jar in the `mods` folder of a Forge 1.8.9
+Output: `build/libs/linearaim-1.2.0-mc1.8.9-forge.jar`. Put that jar in the `mods` folder of a Forge 1.8.9
 installation.
 
 All dependencies come from official sources: `services.gradle.org` (Gradle distribution),
